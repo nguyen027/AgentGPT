@@ -4,14 +4,26 @@ from loguru import logger
 from reworkd_platform.schemas.workflow.base import Block, BlockIOBase
 
 
+class SlackWebhookInput(BlockIOBase):
+    url: str
+    message: str
+
+
 class SlackWebhook(Block):
     type = "SlackWebhook"
     description = "Sends a message to a slack webhook"
-    # TODO: Make URL and message a dynamic field
-    url = "SLACK_WEBHOOK_URL_REDACTED"
-    message = "Hello World!"
+    input: SlackWebhookInput
 
     async def run(self) -> BlockIOBase:
         logger.info(f"Starting {self.type}")
-        requests.post(self.url, json={"message": "Mr. S is not the best looking "})
+
+        try:
+            response = requests.post(
+                self.input.url, json={"message": self.input.message}
+            )
+            response.raise_for_status()
+        except requests.exceptions.RequestException as err:
+            logger.error(f"Failed to send message to webhook: {err}")
+            raise
+
         return BlockIOBase()
