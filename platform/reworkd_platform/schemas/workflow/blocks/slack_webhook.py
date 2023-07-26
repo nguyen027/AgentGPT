@@ -25,7 +25,7 @@ class SlackWebhook(Block):
 
         try:
             response = requests.post(
-                "SLACK_WEBHOOK_URL_REDACTED",
+                self.input.url,
                 json={
                     "blocks": [
                         {
